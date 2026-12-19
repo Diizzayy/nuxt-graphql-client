@@ -5,7 +5,7 @@ import { upperFirst } from 'scule'
 import { useLogger, addPlugin, addImportsDir, addTemplate, resolveFiles, createResolver, defineNuxtModule } from '@nuxt/kit'
 import { name, version } from '../package.json'
 import generate from './generate'
-import { mapDocsToClients, extractGqlOperations } from './utils'
+import { mapDocsToClients, extractGqlOperations, toPublicClient } from './utils'
 import type { GqlConfig, GqlClient, GqlCodegen, TokenStorageOpts, GqlError } from './types'
 import { prepareContext, mockTemplate } from './context'
 import type { GqlContext } from './context'
@@ -43,6 +43,16 @@ export default defineNuxtModule<GqlConfig>({
       nuxt.options.runtimeConfig.public['graphql-client'],
       nuxt.options.runtimeConfig.public.gql,
       opts)
+
+    for (const key of ['graphql-client', 'gql'] as const) {
+      const publicConfig = nuxt.options.runtimeConfig.public[key] as GqlConfig | undefined
+      if (!publicConfig?.clients) { continue }
+
+      nuxt.options.runtimeConfig.public[key] = {
+        ...publicConfig,
+        clients: Object.fromEntries(Object.entries(publicConfig.clients).map(([k, v]) => [k, toPublicClient(v)]))
+      }
+    }
 
     const codegenDefaults: GqlCodegen = {
       silent: true,
@@ -142,15 +152,14 @@ export default defineNuxtModule<GqlConfig>({
 
       ctx.clientOps![k] = []
       config.clients![k] = JSON.parse(JSON.stringify(conf))
-      nuxt.options.runtimeConfig.public['graphql-client'].clients![k] = JSON.parse(JSON.stringify(conf))
+      nuxt.options.runtimeConfig.public['graphql-client'].clients![k] = toPublicClient(conf)
 
-      if (conf?.token?.value) {
-        // @ts-ignore
-        nuxt.options.runtimeConfig['graphql-client'].clients[k] = { token: conf.token }
+      const serverOnly = conf.headers?.serverOnly
 
-        if (!conf?.retainToken) {
-          (nuxt.options.runtimeConfig.public['graphql-client'] as GqlConfig).clients![k].token!.value = undefined
-        }
+      // @ts-ignore
+      nuxt.options.runtimeConfig['graphql-client'].clients[k] = {
+        ...(conf.token?.value && { token: conf.token }),
+        ...(serverOnly && { headers: { serverOnly } })
       }
     }
 

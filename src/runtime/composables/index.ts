@@ -3,7 +3,7 @@ import { hash } from 'ohash'
 import { unref, isRef, reactive } from 'vue'
 import type { Ref } from 'vue'
 import type { AsyncData, AsyncDataOptions } from 'nuxt/app'
-import type { GqlState, GqlConfig, GqlError, TokenOpts, OnGqlError, GqlStateOpts } from '../../types'
+import type { GqlClient, GqlState, GqlConfig, GqlError, TokenOpts, OnGqlError, GqlStateOpts } from '../../types'
 // @ts-ignore
 import { GqlSdks, GqClientOps } from '#gql'
 import type { GqlOps, GqlClients, GqlSdkFuncs } from '#gql'
@@ -80,12 +80,15 @@ export function useGqlHeaders(...args: any[]) {
   setGqlState({ client, patch: { headers } })
 
   if (respectDefaults && !Object.keys(headers).length) {
-    const defaultHeaders = (useRuntimeConfig()?.public?.['graphql-client'] as GqlConfig)?.clients?.[client || 'default']?.headers
+    const name = client || 'default'
+    const config = useRuntimeConfig()
 
-    const serverHeaders = (import.meta.server && (typeof defaultHeaders?.serverOnly === 'object' && defaultHeaders?.serverOnly)) || undefined
-    if (defaultHeaders?.serverOnly) { delete defaultHeaders.serverOnly }
+    const defaultHeaders: GqlClient['headers'] = { ...(config?.public?.['graphql-client'] as GqlConfig)?.clients?.[name]?.headers }
+    delete defaultHeaders.serverOnly
 
-    headers = { ...(defaultHeaders as Record<string, string>), ...serverHeaders }
+    const serverHeaders = import.meta.server && (config?.['graphql-client'] as unknown as GqlConfig)?.clients?.[name]?.headers?.serverOnly
+
+    headers = { ...(defaultHeaders as Record<string, string>), ...(typeof serverHeaders === 'object' && serverHeaders) }
 
     setGqlState({ client, patch: { headers } })
   }
