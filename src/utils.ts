@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { parse } from 'graphql'
 import type { DefinitionNode, NameNode } from 'graphql'
+import type { GqlClient } from './types'
 
 export const mapDocsToClients = (documents: string[], clients: string[]) => {
   const mappedDocs = new Set()
@@ -47,4 +48,20 @@ export const extractGqlOperations = (docs: string[]): Record<string, string> => 
   }
 
   return entries
+}
+
+export const toPublicClient = <T extends string | GqlClient<any>>(client: T): T => {
+  if (!client || typeof client !== 'object') { return client }
+
+  const publicClient = JSON.parse(JSON.stringify(client))
+
+  delete publicClient.codegenHeaders
+  if (publicClient.headers) { delete publicClient.headers.serverOnly }
+
+  if (!publicClient.retainToken) {
+    if (typeof publicClient.token === 'string') { delete publicClient.token }
+    else if (publicClient.token?.value) { publicClient.token.value = undefined }
+  }
+
+  return publicClient
 }

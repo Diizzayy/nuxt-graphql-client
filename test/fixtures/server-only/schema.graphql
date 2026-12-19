@@ -1,0 +1,8 @@
+type Ship {
+  id: ID!
+  name: String
+}
+
+type Query {
+  ships(limit: Int): [Ship]
+}

@@ -1,0 +1,6 @@
+query namedShips($limit: Int) {
+  ships(limit: $limit) {
+    id
+    name
+  }
+}

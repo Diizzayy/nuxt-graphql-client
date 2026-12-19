@@ -1,0 +1,29 @@
+scalar Date
+
+type Query {
+  launches(find: LaunchFind, limit: Int, order: String, sort: String): [Launch]
+}
+
+input LaunchFind {
+  mission_name: String
+}
+
+type Launch {
+  id: ID
+  details: String
+  mission_name: String
+  launch_date_utc: Date
+  launch_success: Boolean
+  links: LaunchLinks
+  rocket: LaunchRocket
+}
+
+type LaunchLinks {
+  article_link: String
+  mission_patch_small: String
+}
+
+type LaunchRocket {
+  rocket_name: String
+  rocket_type: String
+}
