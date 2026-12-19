@@ -1,6 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 import { setup, $fetch } from '@nuxt/test-utils'
+import { mockSpaceX } from './mocks/spacex'
+
+process.env.GQL_HOST = await mockSpaceX()
 
 await setup({
   server: true,
@@ -15,9 +18,9 @@ describe('test multiple clients', () => {
     expect(result).toContain('<p>Launch Count: 10</p>')
   }, 15000)
 
-  it('fetch a spacex crew', async () => {
-    const result = await $fetch('/spacex/crew')
-    expect(result).toContain('<p>Crew Name: Douglas Hurley</p>')
+  it('fetch the spacex company', async () => {
+    const result = await $fetch('/spacex/company')
+    expect(result).toContain('<p>Company Name: SpaceX</p>')
   }, 15000)
 
   it('renders the character morty', async () => {

@@ -9,7 +9,7 @@ export default defineNuxtConfig({
         codegen: false,
         clients: {
           spacex: {
-            host: 'https://spacex-api-2gl6xp7kua-ue.a.run.app/query',
+            host: 'https://spacex-api.fly.dev/graphql',
             headers: {
               serverOnly: {
                 'X-SERVER-ONLY': 'vcvxcvx'
@@ -18,7 +18,6 @@ export default defineNuxtConfig({
           },
           rmorty: 'https://rickandmortyapi.com/graphql',
           countries: 'https://countries.trevorblades.com/graphql',
-          todos: 'https://nuxt-gql-server-2gl6xp7kua-ue.a.run.app/query',
           github: 'https://api.github.com/graphql'
         }
       }

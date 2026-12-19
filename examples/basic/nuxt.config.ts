@@ -5,7 +5,14 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      GQL_HOST: 'https://spacex-api-2gl6xp7kua-ue.a.run.app/query'
+      'graphql-client': {
+        clients: {
+          default: {
+            host: 'https://spacex-api.fly.dev/graphql',
+            schema: './schema.graphql'
+          }
+        }
+      }
     }
   }
 })

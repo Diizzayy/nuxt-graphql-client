@@ -1,19 +1,17 @@
-query launches($sort: String = "date", $order: SortOrder = desc, $limit: Int = 10) {
-  launches(sort: $sort, order: $order, filter: { name: "Starlink" }, limit: $limit) {
+query launches($sort: String = "launch_date_utc", $order: String = "desc", $limit: Int = 10) {
+  launches(sort: $sort, order: $order, find: { mission_name: "Starlink" }, limit: $limit) {
     id
     details
-    name
-    date
-    success
+    mission_name
+    launch_date_utc
+    launch_success
     links {
-      article
-      patch {
-        small
-      }
+      article_link
+      mission_patch_small
     }
     rocket {
-      name
-      type
+      rocket_name
+      rocket_type
     }
   }
 }
